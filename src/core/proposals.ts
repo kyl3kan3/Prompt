@@ -46,15 +46,20 @@ export function validateTarget(homeDir: string, target: string): string | null {
 
 /** Minimal LCS line diff, unified-style. Display-only — apply writes newContent whole. */
 export function computeDiff(oldText: string, newText: string, context = 3): string {
-  const a = oldText.split("\n");
-  const b = newText.split("\n");
+  const oldLines = oldText.split("\n");
+  const newLines = newText.split("\n");
   const header = ["--- current", "+++ proposed"];
 
   // Config files are small; guard anyway so a pathological input can't stall the server.
-  if (a.length * b.length > 4_000_000) {
-    return [...header, "@@ full replacement @@", ...a.map((l) => "-" + l), ...b.map((l) => "+" + l)].join("\n");
+  if (oldLines.length * newLines.length > 4_000_000) {
+    return [...header, "@@ full replacement @@", ...oldLines.map((l) => "-" + l), ...newLines.map((l) => "+" + l)].join("\n");
   }
 
+  // The walk always matches equal leading lines. A shared suffix can still affect ties.
+  let prefix = 0;
+  while (prefix < oldLines.length && oldLines[prefix] === newLines[prefix]) prefix++;
+  const a = prefix ? oldLines.slice(prefix) : oldLines;
+  const b = prefix ? newLines.slice(prefix) : newLines;
   const m = a.length;
   const n = b.length;
   const dp: Uint32Array[] = Array.from({ length: m + 1 }, () => new Uint32Array(n + 1));
@@ -80,6 +85,7 @@ export function computeDiff(oldText: string, newText: string, context = 3): stri
     if (tag !== "+") oldLn++;
     if (tag !== "-") newLn++;
   };
+  for (let k = 0; k < prefix; k++) push(" ", oldLines[k]);
   while (i < m && j < n) {
     if (a[i] === b[j]) push(" ", a[i++]), j++;
     else if (dp[i + 1][j] >= dp[i][j + 1]) push("-", a[i++]);

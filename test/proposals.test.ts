@@ -44,6 +44,21 @@ describe("computeDiff", () => {
     expect(computeDiff("same\ntext", "same\ntext")).toContain("(no changes)");
   });
 
+  it("preserves context, line numbers and tie order after a shared prefix", () => {
+    expect(computeDiff("one\ntwo\nx\na", "one\ntwo\na\na", 1)).toBe(
+      "--- current\n+++ proposed\n@@ -2,3 +2,3 @@\n two\n-x\n a\n+a",
+    );
+    expect(computeDiff("line\n\nend\n", "line\n\nend\nnext\n", 0)).toBe(
+      "--- current\n+++ proposed\n@@ -4,0 +4,1 @@\n+next",
+    );
+  });
+
+  it("checks the full input size before skipping matching lines", () => {
+    const text = Array(2000).fill("same").join("\n");
+    expect(computeDiff(text, text)).toContain("(no changes)");
+    expect(computeDiff(text, text + "\nextra")).toContain("@@ full replacement @@");
+  });
+
   it("handles creation from empty", () => {
     const diff = computeDiff("", "brand new\ncontent");
     expect(diff).toContain("+brand new");
