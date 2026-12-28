@@ -37,7 +37,7 @@ export function validateTarget(homeDir: string, target: string): string | null {
   }
   const base = path.basename(resolved);
   const allowedNames = ["CLAUDE.md", "CLAUDE.local.md", "AGENTS.md"];
-  const rel = path.relative(homeDir, resolved);
+  const rel = path.relative(homeDir, resolved).split(path.sep).join("/");
   const allowedDirs = [".claude/skills/", ".claude/commands/", ".claude/agents/"];
   if (allowedNames.includes(base)) return null;
   if (allowedDirs.some((d) => rel.startsWith(d))) return null;
