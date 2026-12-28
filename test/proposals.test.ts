@@ -21,6 +21,12 @@ describe("validateTarget", () => {
     expect(validateTarget(home, path.join(home, ".claude", "commands", "deploy.md"))).toBeNull();
   });
 
+  it("accepts agent files but keeps the directory boundary after path resolution", () => {
+    expect(validateTarget(home, path.join(home, ".claude", "agents", "review.md"))).toBeNull();
+    expect(validateTarget(home, path.join(home, ".claude", "commands-old", "draft.md"))).toContain("can be changed");
+    expect(validateTarget(home, path.join(home, ".claude", "skills", "..", "notes.md"))).toContain("can be changed");
+  });
+
   it("rejects everything else", () => {
     expect(validateTarget(home, "/etc/passwd")).toContain("home directory");
     expect(validateTarget(home, path.join(home, ".bashrc"))).toContain("can be changed");
