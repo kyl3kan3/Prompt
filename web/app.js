@@ -19,8 +19,8 @@ async function loadInventory() {
   const rows = data.inventory
     .map(
       (r) => `<tr>
-        <td>${r.tool}</td><td>${r.fileCount}</td><td>${formatBytes(r.totalSizeBytes)}</td>
-        <td>${day(r.oldestMs)} → ${day(r.newestMs)}</td><td>${r.path}</td>
+        <td>${escapeHtml(r.tool)}</td><td>${r.fileCount}</td><td>${formatBytes(r.totalSizeBytes)}</td>
+        <td>${day(r.oldestMs)} → ${day(r.newestMs)}</td><td>${escapeHtml(r.path)}</td>
       </tr>`,
     )
     .join("");
@@ -101,7 +101,7 @@ async function refreshProposals() {
                <button data-id="${p.id}" data-decision="approve">Apply</button>
                <button data-id="${p.id}" data-decision="reject">Reject</button>
              </div>`
-          : `<p class="proposal-status">${p.status}${p.error ? ` — ${p.error}` : ""}</p>`;
+          : `<p class="proposal-status">${escapeHtml(p.status)}${p.error ? ` — ${escapeHtml(p.error)}` : ""}</p>`;
       return `<div class="proposal">
         <h3>${escapeHtml(p.title)}</h3>
         <p class="target">${escapeHtml(p.target)} <em>(${p.kind})</em></p>
