@@ -23,6 +23,3 @@ export class Redactor {
     return this.pseudo.mappingTable();
   }
 }
-
-export { redactSecrets } from "./secrets.js";
-export { Pseudonymizer } from "./pseudonymize.js";
